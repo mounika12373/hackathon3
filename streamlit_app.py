@@ -59,7 +59,7 @@ st.markdown("""
         margin-right: 8px;
     }
     </style>
-""", unsafe_allowed_html=True)
+""", unsafe_allow_html=True)
 
 # Sidebar
 st.sidebar.image("https://img.icons8.com/gradient/512/brain.png", width=80)
@@ -145,7 +145,7 @@ if uploaded_file is not None:
                     <span class="metadata-badge">🕒 Process Time: {trans_res['processing_time']:.1f}s</span>
                     <span class="metadata-badge">⚡ RTF: {trans_res['rtf']:.4f}</span>
                 </div>
-                """, unsafe_allowed_html=True)
+                """, unsafe_allow_html=True)
                 
                 # Transcript Accordion
                 with st.expander("📝 View Full Transcript", expanded=True):
