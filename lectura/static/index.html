@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lectura - CPU-First Offline Study Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">🧠</span>
+                <div class="logo-text">
+                    <h1>Lectura</h1>
+                    <span class="subtitle">CPU-First Offline Study Notes</span>
+                </div>
+            </div>
+            <div class="status-badge-container">
+                <span class="status-badge offline-badge">🔌 Offline Mode</span>
+                <span class="status-badge cpu-badge">⚡ CPU Optimized</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="app-main">
+            <!-- Setup & Upload Screen -->
+            <section id="setup-screen" class="workspace-card active">
+                <div class="card-header">
+                    <h2>Convert Lecture to Structured Notes</h2>
+                    <p>Select your models, upload an audio/video recording, and let local AI do the rest.</p>
+                </div>
+
+                <div class="config-grid">
+                    <div class="config-group">
+                        <label for="whisper-model">Transcription Model (Whisper)</label>
+                        <select id="whisper-model" class="custom-select">
+                            <option value="tiny">Whisper Tiny (75MB - Faster)</option>
+                            <option value="base" selected>Whisper Base (140MB - Balanced)</option>
+                            <option value="small">Whisper Small (460MB - Accurate)</option>
+                        </select>
+                    </div>
+                    <div class="config-group">
+                        <label for="llm-model">Extraction Model (SLM)</label>
+                        <select id="llm-model" class="custom-select">
+                            <option value="qwen2.5:1.5b" selected>Qwen 2.5 1.5B (Recommended)</option>
+                            <option value="llama3.2:1b">Llama 3.2 1B</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dropzone -->
+                <div id="dropzone" class="dropzone">
+                    <input type="file" id="file-input" accept="audio/*,video/*" hidden>
+                    <div class="dropzone-content">
+                        <span class="upload-icon">📥</span>
+                        <h3>Drag & drop your recording here</h3>
+                        <p>Supports MP3, WAV, M4A, MP4 (Audio is extracted automatically)</p>
+                        <button type="button" id="browse-btn" class="btn btn-secondary">Browse Files</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Loading & Progress Screen -->
+            <section id="progress-screen" class="workspace-card">
+                <div class="progress-container">
+                    <div class="spinner-container">
+                        <div class="double-bounce1"></div>
+                        <div class="double-bounce2"></div>
+                    </div>
+                    <h2 id="progress-status">Uploading file...</h2>
+                    <p id="progress-substatus">This runs 100% locally on your CPU</p>
+                    
+                    <div class="progress-bar-wrapper">
+                        <div id="progress-bar" class="progress-bar" style="width: 10%;"></div>
+                    </div>
+                    
+                    <div class="processing-tips">
+                        <h4>💡 Resource Efficiency Tip</h4>
+                        <p>We run Whisper and Llama.cpp with optimized quantization and CPU thread counts to process 1 hour of audio in less than 10 minutes on a 4-core processor.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Results Screen -->
+            <section id="results-screen" class="results-grid">
+                <!-- Left Column: Audio & Transcript -->
+                <div class="results-column-left">
+                    <!-- Media Player Card -->
+                    <div class="workspace-card player-card">
+                        <h3 id="lecture-title">Lecture Recording</h3>
+                        <audio id="audio-player" controls class="custom-audio-player"></audio>
+                        <div id="media-metadata" class="media-metadata">
+                            <span>⏱️ Duration: <strong id="meta-duration">0:00</strong></span>
+                            <span>⚡ RTF: <strong id="meta-rtf">0.0000</strong></span>
+                            <span>🕒 Process Time: <strong id="meta-time">0s</strong></span>
+                        </div>
+                    </div>
+
+                    <!-- Transcript Card -->
+                    <div class="workspace-card transcript-card">
+                        <div class="card-header-sticky">
+                            <h3>Audio Transcript</h3>
+                            <p>Click on any segment timestamp to jump to that moment in the recording.</p>
+                        </div>
+                        <div id="transcript-content" class="transcript-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Study Notes -->
+                <div class="results-column-right">
+                    <div class="workspace-card notes-card">
+                        <div class="card-header-sticky">
+                            <div class="notes-header-actions">
+                                <h3 id="notes-topic">Structured Study Notes</h3>
+                                <button id="new-btn" class="btn btn-secondary btn-sm">Process Another</button>
+                            </div>
+                        </div>
+                        <div class="notes-content">
+                            <!-- Key Points Section -->
+                            <div class="notes-section">
+                                <h4>💡 Key Concepts & Takeaways</h4>
+                                <ul id="notes-key-points" class="bullets-list">
+                                    <!-- Populated dynamically -->
+                                </ul>
+                            </div>
+
+                            <!-- Highlights Section -->
+                            <div class="notes-section">
+                                <h4>📍 Interactive Highlights</h4>
+                                <div id="notes-highlights" class="highlights-list">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Open Questions Section -->
+                            <div class="notes-section">
+                                <h4>❓ Discussion & Open Questions</h4>
+                                <ul id="notes-questions" class="bullets-list">
+                                    <!-- Populated dynamically -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>
