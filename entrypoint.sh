@@ -18,8 +18,6 @@ ollama pull qwen2.5:1.5b
 echo "Caching Whisper model..."
 python -c "from faster_whisper import WhisperModel; WhisperModel('base', device='cpu', compute_type='int8')"
 
-# Start the FastAPI web server
-echo "Starting Lectura web server..."
-export HOST=0.0.0.0
-export PORT=7860
-python -m lectura.web
+# Start the Streamlit web server
+echo "Starting Streamlit web server..."
+streamlit run streamlit_app.py --server.port 7860 --server.address 0.0.0.0
