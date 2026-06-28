@@ -102,10 +102,10 @@ graph TD
 
 ## 📋 Phase 1 Planning Documents
 
-Detailed planning and specifications are located in the [docs/](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/) directory:
-* 📄 **[Specification Kit](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/spec_kit.md)**: Product specifications, API designs, and offline validation plans.
-* 📄 **[Work Division Plan](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/work_division.md)**: Role distribution for **Anisha** and **Mounika**.
-* 📄 **[Issue Board](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/issues.md)**: Full breakdown of tasks, estimates, assignees, and due dates.
+Detailed planning and specifications are located in the root directory:
+* 📄 **[Specification Kit](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/spec_kit.md)**: Product specifications, API designs, and offline validation plans.
+* 📄 **[Work Division Plan](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/work_division.md)**: Role distribution for **Anisha** and **Mounika**.
+* 📄 **[Issue Board](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/issues.md)**: Full breakdown of tasks, estimates, assignees, and due dates.
 
 ---
 
