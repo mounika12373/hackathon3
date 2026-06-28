@@ -1,93 +1,114 @@
-# hackathon3
+# Lectura: CPU-First Offline Lecture & Podcast Study Note Extractor
 
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+[![CPU-First](https://img.shields.io/badge/Inference-CPU--Only-orange.svg)](#)
+[![Offline-First](https://img.shields.io/badge/Offline-100%25--No--Cloud-green.svg)](#)
 
+> **"Build AI that runs anywhere."**
+> **Lectura** is an offline-first, CPU-optimized desktop & CLI application that transforms long audio and video recordings (lectures, podcasts, meetings) into clean, structured, and timestamped study notes. It requires **zero GPU/CUDA** and **zero internet connectivity** to perform its core AI features.
 
-## Getting started
+---
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## 🚀 The Core Idea
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Long lectures and podcasts contain massive amounts of knowledge, but reviewing them is highly inefficient. Standard transcription tools only give you a wall of text. 
 
-## Add your files
+**Lectura** solves this by using a two-stage local pipeline:
+1. **High-Speed Transcription**: Transcribe long audio/video using `whisper.cpp` to generate structured segments with precise word/phrase-level timestamps.
+2. **Structured SLM Extraction**: Run a quantized Small Language Model (SLM) via `llama.cpp` to analyze the transcript and extract:
+   - **Topic & Overview**: High-level context of the recording.
+   - **Key Points**: Summary of core concepts.
+   - **Timestamped Highlights**: Crucial moments mapped directly to audio timestamps (clicking a highlight jumps to that exact moment in the player).
+   - **Open Questions**: Unresolved or complex questions raised in the lecture.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+---
 
+## 🛠️ Tech Stack & Declared Models
+
+To run efficiently on standard laptop CPUs, **Lectura** relies on bare-metal C/C++ runtimes and highly quantized models:
+
+| Component | Technology / Runtime | Model | Memory Footprint | CPU Optimizations |
+| :--- | :--- | :--- | :--- | :--- |
+| **Transcription** | [whisper.cpp](https://github.com/ggerganov/whisper.cpp) | `whisper-base.en` (140MB) or `whisper-tiny.en` (75MB) | ~200 MB RAM | AVX2, AVX-512, NEON, Multithreading |
+| **Structured LLM** | [llama.cpp](https://github.com/ggerganov/llama.cpp) | `Qwen-2.5-1.5B-Instruct-Q4_K_M` or `Llama-3.2-1B-Instruct-Q4_K_M` | ~1.2 GB RAM | Quantized GGUF, AVX2 vectorization |
+| **Orchestrator** | Python 3.10+ / FastAPI | - | ~50 MB RAM | Subprocess execution / native bindings |
+| **User Interface** | HTML5 / CSS3 / Vanilla JS | Local Web Player | Browser-native | Local media streaming, interactive scrubbing |
+
+---
+
+## 📊 Resource Efficiency & Performance Targets
+
+By bypassing heavy Python deep learning frameworks and running native C++ inference, **Lectura** achieves outstanding Real-Time Factors (RTF) on consumer-grade CPUs:
+
+* **Transcription Target (Whisper.cpp)**: 
+  - **RTF**: `~0.13` (1 hour of audio processed in **~8 minutes** on a standard 4-core Intel/AMD CPU).
+* **Extraction Target (Llama.cpp)**:
+  - **Speed**: `~15-25 tokens/second` on a standard 4-core CPU (Q4_K_M quantization).
+  - **Total Processing Time**: Less than **2 minutes** for a 1-hour lecture transcript.
+* **Total End-to-End Time**: Under **10 minutes** for a 1-hour lecture, running fully offline on a standard laptop.
+
+---
+
+## ⚙️ How it Works (System Architecture)
+
+```mermaid
+graph TD
+    A[Input: Audio/Video File] --> B[FFmpeg: Audio Extraction & Resampling to 16kHz WAV]
+    B --> C[whisper.cpp: C++ High-Speed Transcription]
+    C --> D[Raw Transcript with Timestamps]
+    D --> E[llama.cpp: Quantized SLM Inference]
+    E --> F[Structured Output: JSON / Markdown]
+    F --> G[Local Web UI: Interactive Media Player + Study Notes]
+    G -->|Interactive click on Highlight| G
 ```
-cd existing_repo
-git remote add origin https://code.swecha.org/sweety28/hackathon3.git
-git branch -M main
-git push -uf origin main
-```
 
-## Integrate with your tools
+---
 
-* [Set up project integrations](https://code.swecha.org/sweety28/hackathon3/-/settings/integrations)
+## 📦 Installation & Local Setup
 
-## Collaborate with your team
+### Prerequisites
+- **Python 3.10+**
+- **FFmpeg** (required for audio extraction and resampling)
+- **C++ Compiler** (for compiling `whisper.cpp` / `llama.cpp` bindings if not using pre-built binaries)
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+### Setup Steps
+1. **Clone the Repository**:
+   ```bash
+   git clone https://code.swecha.org/sweety28/hackathon3.git
+   cd hackathon3
+   ```
+2. **Install Dependencies**:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. **Download Models (Offline Preparation)**:
+   We provide a helper script to download the models. This must be run once while online:
+   ```bash
+   python scripts/download_models.py
+   ```
+   *This downloads the Whisper `base.en` model and the Qwen-2.5-1.5B GGUF model and saves them locally.*
 
-## Test and Deploy
+4. **Run the App (Offline)**:
+   Disconnect your Wi-Fi and run:
+   ```bash
+   # CLI Mode
+   python -m lectura.cli --input my_lecture.mp3 --output notes.md
 
-Use the built-in continuous integration in GitLab.
+   # Web UI Mode (Launches local server)
+   python -m lectura.web
+   ```
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+---
 
-***
+## 📋 Phase 1 Planning Documents
 
-# Editing this README
+Detailed planning and specifications are located in the [docs/](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/) directory:
+* 📄 **[Specification Kit](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/spec_kit.md)**: Product specifications, API designs, and offline validation plans.
+* 📄 **[Work Division Plan](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/work_division.md)**: Role distribution for **Anisha** and **Mounika**.
+* 📄 **[Issue Board](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/docs/issues.md)**: Full breakdown of tasks, estimates, assignees, and due dates.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
+## ⚖️ License
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This project is licensed under the **GNU General Public License v3.0** (Strong Copyleft). See the [LICENSE](file:///c:/Users/hp/Desktop/hackathon3/hackathon3/LICENSE) file for details. FOSS compliance is strictly enforced.
